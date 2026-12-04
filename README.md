@@ -44,6 +44,8 @@ Sujeta el móvil con la **pantalla hacia arriba**, como si fuera la tabla. Duran
 - **Caída:** si el móvil acaba **boca abajo**, el truco no puntúa y pierdes el combo.
 - **Modos:** *Contrarreloj* (60 segundos) y *Juego libre* (sin tiempo, pulsa *Terminar*). Cada modo guarda su récord en el móvil.
 
+🛹 **Monopatín 3D:** en el centro de la pantalla, un monopatín 3D copia en tiempo real los giros del móvil, así que ves el truco mientras lo haces. Al dejar el móvil quieto vuelve a su posición.
+
 🔊 **Sonidos:** golpe de tabla + "ding" al aterrizar, *power-up* de combo (sube de tono con cada truco encadenado), portazo al caerte, aviso cuando se acaba el combo, cuenta atrás y fanfarria si hay récord nuevo. El móvil vibra al caerte.
 
 > ⚠️ Juega encima de una cama o un cojín. Ni el juego ni su autor se hacen responsables de pantallas rotas. 😅
@@ -58,11 +60,13 @@ skaxiker/
 │   ├── index.html          ← Pantallas: menú, partida y resultado
 │   ├── style.css           ← Estilos
 │   ├── game.js             ← Lee el giroscopio, controla la partida y pinta la pantalla
+│   ├── board3d.js          ← Monopatín 3D (Three.js) que gira con el giroscopio durante la partida
 │   ├── tricks.js           ← Lógica pura: detectar giros, nombrar trucos, calcular puntos
 │   ├── sound.js            ← Reproduce los sonidos (y los sintetiza si un archivo no carga)
 │   ├── sounds/             ← Efectos de audio CC0 de Kenney (ver Créditos)
 │   ├── img/                ← Fondo, botones graffiti, logo e iconos de la web
-│   └── fonts/              ← Fuente graffiti Luckiest Guy (Apache 2.0)
+│   ├── fonts/              ← Fuente graffiti Luckiest Guy (Apache 2.0)
+│   └── vendor/             ← Three.js minificado (MIT)
 ├── assets/
 │   ├── fuente/             ← Cómo se generó el logo (ver "Logo")
 │   ├── board.png           ← Render 3D del monopatín (Three.js)
@@ -153,10 +157,10 @@ Los textos usan [Luckiest Guy](https://fonts.google.com/specimen/Luckiest+Guy), 
 
 El logo (`assets/logo.png`) se genera en dos pasos. Sale en el menú, como favicon de la web y como icono y pantalla de carga del APK.
 
-1. **Monopatín 3D:** `assets/fuente/board.html` modela la tabla con [Three.js](https://threejs.org): lija, canto de 7 capas de madera, concave, kicks, ejes metálicos y ruedas de poliuretano. Se renderiza con fondo transparente:
+1. **Monopatín 3D:** el modelo está en `www/board3d.js` (el mismo que se ve al jugar): lija, canto de 7 capas de madera, concave, kicks, ejes metálicos y ruedas de poliuretano. `assets/fuente/board.html` lo renderiza con fondo transparente:
    ```powershell
-   cd assets/fuente; npm i three; npx http-server . -p 8091
+   npx http-server . -p 8092    # desde la raíz del repo
    # en otra terminal:
-   & "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --enable-unsafe-swiftshader --default-background-color=00000000 --virtual-time-budget=8000 --window-size=2000,1100 --screenshot="$PWD\..\board.png" "http://localhost:8091/board.html?w=2000&h=1100&rx=0.12&ry=-0.5&rz=0.22&cz=10.5"
+   & "C:Program FilesGoogleChromeApplicationchrome.exe" --headless=new --enable-unsafe-swiftshader --default-background-color=00000000 --virtual-time-budget=8000 --window-size=2000,1100 --screenshot="$PWDassetsoard.png" "http://localhost:8092/assets/fuente/board.html?w=2000&h=1100&rx=0.12&ry=-0.5&rz=0.22&cz=10.5"
    ```
 2. **Composición:** `node assets/fuente/make-logo.mjs assets/logo.svg` añade los fuegos artificiales, el spray, el texto con volumen y la pincelada. Luego el SVG se pasa a PNG de 1024 px con Chrome en modo `--headless --screenshot`.

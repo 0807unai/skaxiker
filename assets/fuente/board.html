@@ -1,149 +1,31 @@
 <!DOCTYPE html>
+<!-- Render del monopatín 3D para el logo (mismo modelo que el juego: www/board3d.js).
+     Servir la raíz del repo y abrir /assets/fuente/board.html?w=2000&h=1100&rx=..&ry=..&rz=..&cz=.. -->
 <html><head><meta charset="utf-8">
 <style>html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}</style>
-<script type="importmap">{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }</script>
+<script type="importmap">{ "imports": { "three": "../../www/vendor/three.module.js" } }</script>
 </head><body>
 <script type="module">
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { buildBoard, addStudioLights } from '../../www/board3d.js';
 
 const P = new URLSearchParams(location.search);
 const W = +(P.get('w') || 1400), H = +(P.get('h') || 800);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setSize(W, H);
-renderer.setPixelRatio(1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.7;
-
-// ---------- Texturas generadas (canvas) ----------
-function canvasTex(w, h, draw, srgb = true) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c);
-  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
-}
-let s = 3; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-
-// Lija: negro granulado con algo de desgaste.
-const gripMap = canvasTex(2048, 512, (g, w, h) => {
-  g.fillStyle = '#141414'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 160000; i++) { const v = 10 + rnd() * 40; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
-  g.globalAlpha = 0.12; g.strokeStyle = '#bfa57a';
-  for (let i = 0; i < 60; i++) { g.lineWidth = 1 + rnd() * 3; g.beginPath(); const x = rnd() * w, y = rnd() * h; g.moveTo(x, y); g.quadraticCurveTo(x + 40, y + rnd() * 30, x + 40 + rnd() * 120, y + rnd() * 40 - 20); g.stroke(); }
-});
-const gripBump = canvasTex(1024, 256, (g, w, h) => {
-  for (let i = 0; i < 90000; i++) { const v = rnd() * 255; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
-}, false);
-
-// Canto: capas de madera (arce) teñidas, como un 7 capas.
-const plyMap = canvasTex(1024, 256, (g, w, h) => {
-  const cols = ['#e7c08a', '#d9a55e', '#e7c08a', '#2b8fd6', '#e7c08a', '#d9a55e', '#e7c08a'];
-  const lh = h / cols.length;
-  cols.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, i * lh, w, lh + 1); });
-  g.globalAlpha = 0.15; for (let i = 0; i < 400; i++) { g.fillStyle = '#7a4a1a'; g.fillRect(rnd() * w, rnd() * h, 6 + rnd() * 30, 1); }
-});
-
-// Gráfico de la parte de abajo: spray rosa/azul con el nombre.
-const graphicMap = canvasTex(2048, 512, (g, w, h) => {
-  const gr = g.createLinearGradient(0, 0, w, 0);
-  gr.addColorStop(0, '#18b4ff'); gr.addColorStop(0.5, '#8a3cff'); gr.addColorStop(1, '#ff2fa8');
-  g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 3000; i++) { g.fillStyle = ['#ffd400', '#fff', '#000'][i % 3]; g.globalAlpha = rnd() * 0.5; g.beginPath(); g.arc(rnd() * w, rnd() * h, rnd() * 4, 0, 7); g.fill(); }
-  g.globalAlpha = 1; g.font = 'bold 260px Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.lineWidth = 26; g.strokeStyle = '#000'; g.strokeText('SKAXIKER', w / 2, h / 2); g.fillStyle = '#ffd400'; g.fillText('SKAXIKER', w / 2, h / 2);
-});
-
-// ---------- Tabla ----------
-// Caja muy subdividida que se deforma: contorno redondeado, concave y kicks.
-const L = 8.0, Wd = 2.05, T = 0.13;
-const deckGeo = new THREE.BoxGeometry(L, T, Wd, 220, 2, 48);
-const pos = deckGeo.attributes.position, v = new THREE.Vector3();
-const half = L / 2, r = Wd / 2, flat = half - r;
-const kickStart = 2.85, kickK = 0.75;
-for (let i = 0; i < pos.count; i++) {
-  v.fromBufferAttribute(pos, i);
-  const ax = Math.abs(v.x);
-  // contorno: extremos semicirculares (nose/tail redondeados)
-  if (ax > flat) { const d = Math.min(ax - flat, r * 0.999); v.z *= Math.sqrt(r * r - d * d) / r; }
-  // concave: los bordes suben un poco
-  const zn = v.z / r;
-  let y = v.y + 0.09 * zn * zn;
-  // kicks: nose y tail se levantan con curva suave
-  if (ax > kickStart) { const k = ax - kickStart; y += kickK * k * k; }
-  v.y = y;
-  pos.setXYZ(i, v.x, v.y, v.z);
-}
-deckGeo.computeVertexNormals();
-const mGrip = new THREE.MeshStandardMaterial({ map: gripMap, bumpMap: gripBump, bumpScale: 2.2, roughness: 0.95, metalness: 0 });
-const mPly = new THREE.MeshStandardMaterial({ map: plyMap, roughness: 0.6 });
-const mGraphic = new THREE.MeshStandardMaterial({ map: graphicMap, roughness: 0.35, metalness: 0.05 });
-// grupos de BoxGeometry: +x, -x, +y (arriba), -y (abajo), +z, -z
-const deck = new THREE.Mesh(deckGeo, [mPly, mPly, mGrip, mGraphic, mPly, mPly]);
-deck.castShadow = true;
-
-// ---------- Ejes y ruedas ----------
-const mMetal = new THREE.MeshStandardMaterial({ color: '#c9ced6', metalness: 1, roughness: 0.28 });
-const mDark = new THREE.MeshStandardMaterial({ color: '#2a2d33', metalness: 0.8, roughness: 0.4 });
-const mBush = new THREE.MeshStandardMaterial({ color: '#ffd400', roughness: 0.55 });
-const mWheel = new THREE.MeshPhysicalMaterial({ color: '#e2cc9c', roughness: 0.6, clearcoat: 0.3, clearcoatRoughness: 0.5 });
-
-// Rueda: perfil girado (lathe) con bordes redondeados y hueco del rodamiento.
-const wheelProfile = [];
-const wr = 0.33, ww = 0.3;
-for (let i = 0; i <= 24; i++) { const a = -Math.PI / 2 + (i / 24) * Math.PI; wheelProfile.push(new THREE.Vector2(wr - 0.07 + Math.cos(a) * 0.07, (ww / 2 - 0.07) * Math.sign(Math.sin(a)) + Math.sin(a) * 0.07)); }
-wheelProfile.unshift(new THREE.Vector2(0.11, -ww / 2 + 0.02)); wheelProfile.push(new THREE.Vector2(0.11, ww / 2 - 0.02));
-const wheelGeo = new THREE.LatheGeometry(wheelProfile, 64);
-wheelGeo.rotateX(Math.PI / 2);
-
-function truck(x) {
-  const g = new THREE.Group();
-  const base = new THREE.Mesh(new RoundedBoxGeometry(0.75, 0.06, 0.55, 3, 0.02), mDark); base.position.y = -0.1; g.add(base);
-  const bush = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, 0.14, 24), mBush); bush.position.y = -0.21; g.add(bush);
-  const king = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.3, 12), mMetal); king.position.y = -0.2; g.add(king);
-  // colgador: forma de "T" redondeada
-  const hanger = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 1.1, 8, 24), mMetal);
-  hanger.rotation.x = Math.PI / 2; hanger.position.y = -0.36; g.add(hanger);
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, 0.2, 20), mMetal); neck.position.y = -0.3; g.add(neck);
-  const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.1, 12), mMetal); axle.rotation.x = Math.PI / 2; axle.position.y = -0.38; g.add(axle);
-  for (const z of [-0.88, 0.88]) {
-    const w = new THREE.Mesh(wheelGeo, mWheel); w.position.set(0, -0.38, z); w.castShadow = true; g.add(w);
-    const bear = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, ww * 0.9, 24), mDark); bear.rotation.x = Math.PI / 2; bear.position.set(0, -0.38, z); g.add(bear);
-  }
-  g.position.set(x, -0.02, 0);
-  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  return g;
-}
-
-const board = new THREE.Group();
-board.add(deck, truck(-2.45), truck(2.45));
-scene.add(board);
-
-// Pose: inclinada como en pleno truco, viendo la lija y un poco el canto.
+addStudioLights(scene, renderer);
+const board = buildBoard();
 board.rotation.set(+(P.get('rx') ?? 0.28), +(P.get('ry') ?? -0.38), +(P.get('rz') ?? 0.14));
-
-// ---------- Luces ----------
-const key = new THREE.DirectionalLight('#fff4e0', 2.6); key.position.set(4, 8, 6); key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048); key.shadow.camera.left = key.shadow.camera.bottom = -6; key.shadow.camera.right = key.shadow.camera.top = 6; key.shadow.bias = -0.0005;
-scene.add(key);
-const rimPink = new THREE.DirectionalLight('#ff2fa8', 2.2); rimPink.position.set(-7, 2, -4); scene.add(rimPink);
-const rimBlue = new THREE.DirectionalLight('#18b4ff', 2.2); rimBlue.position.set(7, 1, -5); scene.add(rimBlue);
-scene.add(new THREE.HemisphereLight('#ffffff', '#3a2a50', 0.5));
+scene.add(board);
 
 const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
 camera.position.set(0, 1.6, +(P.get('cz') ?? 11.5));
 camera.lookAt(0, -0.15, 0);
-
 renderer.render(scene, camera);
 document.title = 'listo';
 </script>

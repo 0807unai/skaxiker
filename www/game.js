@@ -1,10 +1,12 @@
 // Bucle del juego: lee sensores, aplica la lógica de tricks.js y pinta la pantalla.
 import { CONFIG, classify, score, createDetector } from './tricks.js';
 import { unlock, sfx } from './sound.js';
+import { createBoardView } from './board3d.js';
 
 const $ = (id) => document.getElementById(id);
 const GAME_TIME = 60;
 
+let view; // monopatín 3D (null si el móvil no tiene WebGL)
 let mode, state, detector, total, combo, lastLand, timeLeft, faceUpSign, zSamples, lastEvt, gravityZ, gotSensor;
 
 // ---------- Pantallas ----------
@@ -38,9 +40,12 @@ async function start(m) {
   $('stop').hidden = mode === 'timed';
   $('trick').textContent = ''; $('points').textContent = '';
   show('game');
+  if (view === undefined) { try { view = createBoardView($('board3d')); } catch { view = null; } }
+  view?.reset();
 
   // Cuenta atrás: mientras tanto se calibra qué es "pantalla arriba".
   state = 'countdown';
+  requestAnimationFrame(loop);
   for (let n = 3; n >= 1; n--) { $('trick').textContent = n; sfx.tick(false); await wait(800); if (state !== 'countdown') return; }
   if (!gotSensor) {
     state = 'off';
@@ -55,7 +60,6 @@ async function start(m) {
   $('trick').textContent = '¡YA!'; sfx.tick(true);
   $('hint').textContent = '';
   state = 'play';
-  requestAnimationFrame(loop);
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -69,6 +73,7 @@ window.addEventListener('devicemotion', (e) => {
   const t = e.timeStamp / 1000;
   const dt = lastEvt == null ? 0 : Math.min(t - lastEvt, 0.1);
   lastEvt = t;
+  if (state === 'countdown' || state === 'play') view?.rotate({ x: r.beta, y: r.gamma, z: r.alpha }, dt);
 
   if (state === 'countdown') {
     zSamples.push(gravityZ);
@@ -119,9 +124,11 @@ function popup(name, pts, cls) {
 // ---------- Bucle de tiempo ----------
 let prevFrame;
 function loop(ts) {
-  if (state !== 'play') return;
+  if (state !== 'play' && state !== 'countdown') return;
   const dt = prevFrame ? (ts - prevFrame) / 1000 : 0;
   prevFrame = ts;
+  view?.render(dt);
+  if (state === 'countdown') return requestAnimationFrame(loop);
   const now = performance.now() / 1000;
 
   // La barra de combo se vacía; si llega a 0 se pierde el combo (salvo en mitad de un giro).
