@@ -60,7 +60,8 @@ skaxiker/
 │   ├── game.js             ← Lee el giroscopio, controla la partida y pinta la pantalla
 │   ├── tricks.js           ← Lógica pura: detectar giros, nombrar trucos, calcular puntos
 │   ├── sound.js            ← Reproduce los sonidos (y los sintetiza si un archivo no carga)
-│   └── sounds/             ← Efectos de audio CC0 de Kenney (ver Créditos)
+│   ├── sounds/             ← Efectos de audio CC0 de Kenney (ver Créditos)
+│   └── img/                ← Fondo (pista de skate) y botones graffiti del menú
 ├── test/
 │   └── tricks.test.js      ← Pruebas automáticas de tricks.js
 ├── .github/workflows/

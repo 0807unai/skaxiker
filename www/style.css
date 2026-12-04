@@ -2,7 +2,8 @@
 [hidden] { display: none !important; }
 html, body { height: 100%; }
 body {
-  background: radial-gradient(circle at 50% 30%, #2a1f4a, #0d0d14 70%);
+  /* Pista de skate oscurecida para que el texto se lea encima. */
+  background: linear-gradient(#0004, #0009), url(img/fondo.jpg) center / cover no-repeat #222;
   color: #fff;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   overflow: hidden;
@@ -48,6 +49,11 @@ button {
 }
 button:active { transform: translateY(4px); box-shadow: 0 2px 0 #a3134f; }
 button small { display: block; font-size: 14px; font-weight: 500; opacity: .85; margin-top: 4px; }
+/* Botones de imagen (graffiti) del menú */
+button.img-btn { background: none; box-shadow: none; padding: 0; width: min(380px, 100%); }
+button.img-btn:active { transform: scale(.95); box-shadow: none; }
+button.img-btn img { display: block; width: 100%; filter: drop-shadow(0 6px 8px #000a); }
+button.img-btn small { text-shadow: 0 2px 4px #000; font-size: 16px; font-weight: 800; }
 button.small { background: #333; box-shadow: 0 6px 0 #111; font-size: 16px; padding: 12px; width: auto; }
 
 details { max-width: 420px; text-align: left; opacity: .9; font-size: 15px; }
