@@ -1,0 +1,76 @@
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  background: radial-gradient(circle at 50% 30%, #2a1f4a, #0d0d14 70%);
+  color: #fff;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.screen {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 100%;
+  padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+.screen.active { display: flex; }
+
+h1 {
+  font-size: clamp(48px, 16vw, 88px);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -2px;
+  color: #ffde3b;
+  text-shadow: 4px 4px 0 #ff3b8d;
+}
+h2 { font-size: 32px; color: #ffde3b; }
+.sub { opacity: .8; margin-bottom: 12px; }
+
+button {
+  width: min(320px, 100%);
+  padding: 18px;
+  border: 0;
+  border-radius: 16px;
+  background: #ff3b8d;
+  color: #fff;
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 800;
+  box-shadow: 0 6px 0 #a3134f;
+}
+button:active { transform: translateY(4px); box-shadow: 0 2px 0 #a3134f; }
+button small { display: block; font-size: 14px; font-weight: 500; opacity: .85; margin-top: 4px; }
+button.small { background: #333; box-shadow: 0 6px 0 #111; font-size: 16px; padding: 12px; width: auto; }
+
+details { max-width: 420px; text-align: left; opacity: .9; font-size: 15px; }
+summary { text-align: center; cursor: pointer; padding: 8px; }
+details li { margin: 6px 0; }
+
+/* Partida */
+#game { justify-content: space-between; }
+.hud { display: flex; justify-content: space-between; width: 100%; font-weight: 900; }
+#score { font-size: 48px; color: #ffde3b; }
+#timer { font-size: 40px; }
+#combo { width: 100%; min-height: 40px; }
+#combo-x { font-weight: 900; font-size: 22px; color: #3bffcb; }
+.bar { height: 10px; background: #ffffff22; border-radius: 5px; overflow: hidden; margin-top: 4px; }
+#combo-bar { height: 100%; width: 0; background: linear-gradient(90deg, #3bffcb, #ffde3b); }
+#trick { font-size: clamp(28px, 9vw, 48px); font-weight: 900; font-style: italic; }
+#points { font-size: 36px; font-weight: 900; margin-top: 8px; }
+#hint { opacity: .7; }
+.ok #points { color: #ffde3b; }
+.combo #points { color: #3bffcb; }
+.bail #points { color: #ff4040; }
+.pop { animation: pop .5s ease-out; }
+@keyframes pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+
+/* Resultado */
+#end-score { font-size: 80px; font-weight: 900; color: #ffde3b; }

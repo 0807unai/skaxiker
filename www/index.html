@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#111">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Skaxiker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Menú principal -->
+  <section id="menu" class="screen active">
+    <h1>SKAXIKER</h1>
+    <p class="sub">Haz trucos de skate con tu móvil</p>
+    <button data-mode="timed">Contrarreloj 60 s<small>Récord: <span id="rec-timed">0</span></small></button>
+    <button data-mode="free">Juego libre<small>Récord: <span id="rec-free">0</span></small></button>
+    <details>
+      <summary>Cómo se juega</summary>
+      <ul>
+        <li>Sujeta el móvil con la <b>pantalla hacia arriba</b>, como si fuera la tabla.</li>
+        <li>Gíralo sobre su eje largo (<b>Kickflip</b>), en plano (<b>Shove-it</b>), de punta a punta (<b>Impossible</b>) o mezcla (<b>Varial, Tre Flip</b>).</li>
+        <li>Cuanto más rápido gires, más puntos.</li>
+        <li>Si lo recoges <b>boca abajo</b>, te caes y el truco no puntúa.</li>
+        <li>Encadena trucos antes de que se vacíe la barra de combo para multiplicar los puntos.</li>
+        <li>Bloquea la rotación de pantalla y juega encima de la cama o un cojín.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- Partida -->
+  <section id="game" class="screen">
+    <div class="hud">
+      <div id="score">0</div>
+      <div id="timer"></div>
+    </div>
+    <div id="combo"><span id="combo-x"></span><div class="bar"><div id="combo-bar"></div></div></div>
+    <div id="center">
+      <div id="trick"></div>
+      <div id="points"></div>
+    </div>
+    <p id="hint">Pantalla hacia arriba…</p>
+    <button id="stop" class="small">Terminar</button>
+  </section>
+
+  <!-- Resultado -->
+  <section id="end" class="screen">
+    <h2 id="end-title">Fin</h2>
+    <div id="end-score">0</div>
+    <p id="end-detail"></p>
+    <button id="again">Otra vez</button>
+    <button id="back" class="small">Menú</button>
+  </section>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

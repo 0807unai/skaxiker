@@ -1,0 +1,55 @@
+# Compila el APK de Android en cada push a main y lo publica en "Releases".
+name: Compilar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # botón "Run workflow" en la pestaña Actions
+
+permissions:
+  contents: write # necesario para crear la Release
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Probar la lógica de trucos
+        run: npm test
+
+      - name: Generar proyecto Android con Capacitor
+        run: npx cap add android
+
+      # Si la pantalla girase al voltear el móvil, el juego sería injugable.
+      - name: Bloquear la pantalla en vertical
+        run: sed -i 's/<activity/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
+
+      - name: Compilar APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Renombrar APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk skaxiker.apk
+
+      - name: Publicar Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Skaxiker v1.0.${{ github.run_number }}
+          body: "APK generado automáticamente desde el commit ${{ github.sha }}."
+          files: skaxiker.apk
+          make_latest: true
