@@ -38,6 +38,13 @@ jobs:
       - name: Bloquear la pantalla en vertical
         run: sed -i 's/<activity/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
 
+      # Genera los iconos y la pantalla de carga de Android desde assets/logo.png.
+      - name: Icono de la app
+        run: >
+          npx --yes @capacitor/assets@4 generate --android
+          --iconBackgroundColor '#111111' --iconBackgroundColorDark '#111111'
+          --splashBackgroundColor '#111111' --splashBackgroundColorDark '#111111'
+
       - name: Compilar APK
         working-directory: android
         run: ./gradlew assembleDebug

@@ -61,8 +61,11 @@ skaxiker/
 │   ├── tricks.js           ← Lógica pura: detectar giros, nombrar trucos, calcular puntos
 │   ├── sound.js            ← Reproduce los sonidos (y los sintetiza si un archivo no carga)
 │   ├── sounds/             ← Efectos de audio CC0 de Kenney (ver Créditos)
-│   ├── img/                ← Fondo (pista de skate) y botones graffiti del menú
+│   ├── img/                ← Fondo, botones graffiti, logo e iconos de la web
 │   └── fonts/              ← Fuente graffiti Luckiest Guy (Apache 2.0)
+├── assets/
+│   ├── logo.svg            ← Logo original (editable)
+│   └── logo.png            ← Logo 1024 px: de aquí salen el icono del APK y la pantalla de carga
 ├── test/
 │   └── tricks.test.js      ← Pruebas automáticas de tricks.js
 ├── .github/workflows/
