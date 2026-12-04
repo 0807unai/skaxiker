@@ -11,11 +11,11 @@
 <body>
   <!-- Menú principal -->
   <section id="menu" class="screen active">
-    <h1>SKAXIKER</h1>
+    <h1><span class="o" data-text="SKA">SKA</span><span class="w" data-text="XIKER">XIKER</span></h1>
     <p class="sub">Haz trucos de skate con tu móvil</p>
     <button class="img-btn" data-mode="timed"><img src="img/btn-contrarreloj.png" alt="Contrarreloj 60 segundos"><small>Récord: <span id="rec-timed">0</span></small></button>
     <button class="img-btn" data-mode="free"><img src="img/btn-libre.png" alt="Juego libre"><small>Récord: <span id="rec-free">0</span></small></button>
-    <details>
+    <details class="panel">
       <summary>Cómo se juega</summary>
       <ul>
         <li>Sujeta el móvil con la <b>pantalla hacia arriba</b>, como si fuera la tabla.</li>
@@ -31,25 +31,25 @@
   <!-- Partida -->
   <section id="game" class="screen">
     <div class="hud">
-      <div id="score">0</div>
-      <div id="timer"></div>
+      <div id="score" class="o">0</div>
+      <div id="timer" class="w"></div>
     </div>
     <div id="combo"><span id="combo-x"></span><div class="bar"><div id="combo-bar"></div></div></div>
     <div id="center">
-      <div id="trick"></div>
+      <div id="trick" class="w"></div>
       <div id="points"></div>
     </div>
     <p id="hint">Pantalla hacia arriba…</p>
-    <button id="stop" class="small">Terminar</button>
+    <button id="stop" class="panel small">Terminar</button>
   </section>
 
   <!-- Resultado -->
   <section id="end" class="screen">
-    <h2 id="end-title">Fin</h2>
-    <div id="end-score">0</div>
+    <h2 id="end-title" class="o">Fin</h2>
+    <div id="end-score" class="w">0</div>
     <p id="end-detail"></p>
-    <button id="again">Otra vez</button>
-    <button id="back" class="small">Menú</button>
+    <button id="again" class="panel">Otra vez</button>
+    <button id="back" class="panel small">Menú</button>
   </section>
 
   <script type="module" src="game.js"></script>

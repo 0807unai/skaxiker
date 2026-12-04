@@ -61,7 +61,8 @@ skaxiker/
 │   ├── tricks.js           ← Lógica pura: detectar giros, nombrar trucos, calcular puntos
 │   ├── sound.js            ← Reproduce los sonidos (y los sintetiza si un archivo no carga)
 │   ├── sounds/             ← Efectos de audio CC0 de Kenney (ver Créditos)
-│   └── img/                ← Fondo (pista de skate) y botones graffiti del menú
+│   ├── img/                ← Fondo (pista de skate) y botones graffiti del menú
+│   └── fonts/              ← Fuente graffiti Luckiest Guy (Apache 2.0)
 ├── test/
 │   └── tricks.test.js      ← Pruebas automáticas de tricks.js
 ├── .github/workflows/
@@ -138,3 +139,7 @@ Todos los efectos de `www/sounds/` son de [Kenney](https://www.kenney.nl) con li
 | `caida.ogg` | Caída | `doorClose_4.ogg` | [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) |
 
 Para cambiar un sonido, sustituye el archivo de `www/sounds/` por otro con el mismo nombre (o cambia la ruta en `FILES`, al principio de `www/sound.js`).
+
+## 🔤 Fuente
+
+Los textos usan [Luckiest Guy](https://fonts.google.com/specimen/Luckiest+Guy), de Astigmatic, con licencia [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Va incluida en `www/fonts/` para que el juego funcione sin conexión.

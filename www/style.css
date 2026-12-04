@@ -1,3 +1,16 @@
+/* Estilo graffiti a juego con los botones de img/: letras gruesas naranja/blanco
+   con borde negro, y paneles de spray rosa/azul sobre cemento. */
+@font-face {
+  font-family: 'Luckiest Guy';
+  src: url(fonts/LuckiestGuy-Regular.ttf) format('truetype');
+  font-display: block;
+}
+:root {
+  --orange: linear-gradient(#ffe259 15%, #ffa62e 55%, #ff6a00 90%);
+  --white: linear-gradient(#fff 30%, #c9c9c9 90%);
+  --spray: linear-gradient(100deg, #18b4ff 0%, #18b4ffcc 25%, #8d8d8dcc 45%, #ff2fa8cc 70%, #18b4ff 100%);
+}
+
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
@@ -5,7 +18,8 @@ body {
   /* Pista de skate oscurecida para que el texto se lea encima. */
   background: linear-gradient(#0004, #0009), url(img/fondo.jpg) center / cover no-repeat #222;
   color: #fff;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Luckiest Guy', system-ui, sans-serif;
+  letter-spacing: 1px;
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -24,59 +38,83 @@ body {
 }
 .screen.active { display: flex; }
 
-h1 {
-  font-size: clamp(48px, 16vw, 88px);
-  font-weight: 900;
-  font-style: italic;
-  letter-spacing: -2px;
-  color: #ffde3b;
-  text-shadow: 4px 4px 0 #ff3b8d;
+/* Letras graffiti: relleno degradado + borde negro grueso + sombra. */
+.g, h1, h2, button.panel, #score, #timer, #end-score, #trick, #points, #combo-x {
+  -webkit-text-stroke: 0.1em #000;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 5px 0 #000) drop-shadow(0 8px 10px #0008);
+  line-height: 1.1;
 }
-h2 { font-size: 32px; color: #ffde3b; }
-.sub { opacity: .8; margin-bottom: 12px; }
+.o { color: #ffb12e; }
+.w { color: #fff; }
+
+/* Título: degradado + borde. El borde va en una copia del texto (data-text) por
+   detrás, porque el degradado recortado al texto no admite borde encima. */
+h1 { font-size: clamp(54px, 17vw, 96px); transform: rotate(-4deg); margin-top: 12px; -webkit-text-stroke: 0; }
+h1 span { position: relative; display: inline-block; }
+h1 span::before {
+  content: attr(data-text);
+  position: absolute; inset: 0; z-index: -1;
+  -webkit-text-stroke: 0.16em #000;
+  color: #000;
+}
+h1 .o { background: var(--orange); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h1 .w { background: var(--white); -webkit-background-clip: text; background-clip: text; color: transparent; }
+h2 { font-size: clamp(34px, 10vw, 52px); transform: rotate(-3deg); }
+.sub { font-size: 18px; margin-bottom: 8px; color: #fff; text-shadow: 0 2px 0 #000, 0 0 8px #000; }
+
+/* Panel de spray (botones y caja de instrucciones) */
+.panel {
+  background: var(--spray), url(img/fondo.jpg) center / 400%;
+  border: 4px solid #000;
+  border-radius: 10px 22px 8px 26px / 18px 8px 24px 10px; /* bordes irregulares, como pintado */
+  box-shadow: 0 6px 0 #000, 0 10px 18px #0009;
+}
 
 button {
   width: min(320px, 100%);
-  padding: 18px;
-  border: 0;
-  border-radius: 16px;
-  background: #ff3b8d;
+  padding: 14px 20px 10px;
   color: #fff;
   font-family: inherit;
-  font-size: 22px;
-  font-weight: 800;
-  box-shadow: 0 6px 0 #a3134f;
+  font-size: 30px;
+  letter-spacing: 1px;
+  transform: rotate(-2deg);
 }
-button:active { transform: translateY(4px); box-shadow: 0 2px 0 #a3134f; }
-button small { display: block; font-size: 14px; font-weight: 500; opacity: .85; margin-top: 4px; }
-/* Botones de imagen (graffiti) del menú */
-button.img-btn { background: none; box-shadow: none; padding: 0; width: min(380px, 100%); }
+button:active { transform: rotate(-2deg) translateY(4px); box-shadow: 0 2px 0 #000; }
+button.small { font-size: 22px; padding: 10px 18px 6px; width: auto; transform: rotate(2deg); }
+button.small:active { transform: rotate(2deg) translateY(4px); }
+
+/* Botones de imagen del menú */
+button.img-btn { background: none; border: 0; box-shadow: none; padding: 0; width: min(380px, 100%); transform: none; }
 button.img-btn:active { transform: scale(.95); box-shadow: none; }
 button.img-btn img { display: block; width: 100%; filter: drop-shadow(0 6px 8px #000a); }
-button.img-btn small { text-shadow: 0 2px 4px #000; font-size: 16px; font-weight: 800; }
-button.small { background: #333; box-shadow: 0 6px 0 #111; font-size: 16px; padding: 12px; width: auto; }
+button.img-btn small { display: block; margin-top: 2px; font-size: 18px; color: #ffe259; text-shadow: 0 2px 0 #000, 0 0 6px #000; }
 
-details { max-width: 420px; text-align: left; opacity: .9; font-size: 15px; }
-summary { text-align: center; cursor: pointer; padding: 8px; }
+details { max-width: 420px; text-align: left; font-family: system-ui, sans-serif; letter-spacing: 0; font-size: 15px; }
+details[open] { padding: 4px 16px 12px; }
+details[open] li { text-shadow: 0 1px 2px #000; }
+summary { text-align: center; cursor: pointer; padding: 8px 14px 4px; font-family: 'Luckiest Guy', sans-serif; font-size: 20px; letter-spacing: 1px; list-style: none; }
+summary::-webkit-details-marker { display: none; }
 details li { margin: 6px 0; }
 
 /* Partida */
 #game { justify-content: space-between; }
-.hud { display: flex; justify-content: space-between; width: 100%; font-weight: 900; }
-#score { font-size: 48px; color: #ffde3b; }
-#timer { font-size: 40px; }
-#combo { width: 100%; min-height: 40px; }
-#combo-x { font-weight: 900; font-size: 22px; color: #3bffcb; }
-.bar { height: 10px; background: #ffffff22; border-radius: 5px; overflow: hidden; margin-top: 4px; }
-#combo-bar { height: 100%; width: 0; background: linear-gradient(90deg, #3bffcb, #ffde3b); }
-#trick { font-size: clamp(28px, 9vw, 48px); font-weight: 900; font-style: italic; }
-#points { font-size: 36px; font-weight: 900; margin-top: 8px; }
-#hint { opacity: .7; }
-.ok #points { color: #ffde3b; }
+.hud { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+#score { font-size: 52px; }
+#timer { font-size: 44px; }
+#combo { width: 100%; min-height: 48px; }
+#combo-x { font-size: 28px; color: #3bffcb; display: inline-block; transform: rotate(-3deg); }
+.bar { height: 14px; background: #0008; border: 3px solid #000; border-radius: 8px; overflow: hidden; margin-top: 6px; }
+#combo-bar { height: 100%; width: 0; background: linear-gradient(90deg, #18b4ff, #ff2fa8, #ffa62e); }
+#trick { font-size: clamp(32px, 10vw, 54px); transform: rotate(-3deg); }
+#points { font-size: 40px; margin-top: 10px; }
+#hint { font-size: 18px; text-shadow: 0 2px 0 #000, 0 0 6px #000; }
+.ok #points { color: #ffe259; }
 .combo #points { color: #3bffcb; }
-.bail #points { color: #ff4040; }
+.bail #points { color: #ff3b3b; }
 .pop { animation: pop .5s ease-out; }
 @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
 
 /* Resultado */
-#end-score { font-size: 80px; font-weight: 900; color: #ffde3b; }
+#end-score { font-size: clamp(72px, 24vw, 120px); }
+#end-detail { font-size: 20px; color: #ffe259; text-shadow: 0 2px 0 #000, 0 0 6px #000; }
