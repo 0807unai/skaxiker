@@ -1,4 +1,8 @@
 # Publica la carpeta www/ en GitHub Pages (versión web para iPhone y navegador).
+# Dos trabajos separados (empaquetar y publicar), como la plantilla oficial de GitHub:
+# publicar en el mismo trabajo que sube el paquete fallaba a menudo.
+# Si falla, lanza una ejecución nueva (Actions → Publicar web → Run workflow):
+# "Re-run" añade otra copia del paquete y la publicación se niega.
 name: Publicar web
 
 on:
@@ -7,21 +11,29 @@ on:
   workflow_dispatch:
 
 permissions:
+  contents: read
   pages: write
   id-token: write
 
-concurrency: pages
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/upload-pages-artifact@v5
         with:
           path: www
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v5
