@@ -64,7 +64,9 @@ skaxiker/
 │   ├── img/                ← Fondo, botones graffiti, logo e iconos de la web
 │   └── fonts/              ← Fuente graffiti Luckiest Guy (Apache 2.0)
 ├── assets/
-│   ├── logo.svg            ← Logo original (editable)
+│   ├── fuente/             ← Cómo se generó el logo (ver "Logo")
+│   ├── board.png           ← Render 3D del monopatín (Three.js)
+│   ├── logo.svg            ← Logo (monopatín 3D + spray + texto)
 │   └── logo.png            ← Logo 1024 px: de aquí salen el icono del APK y la pantalla de carga
 ├── test/
 │   └── tricks.test.js      ← Pruebas automáticas de tricks.js
@@ -146,3 +148,15 @@ Para cambiar un sonido, sustituye el archivo de `www/sounds/` por otro con el mi
 ## 🔤 Fuente
 
 Los textos usan [Luckiest Guy](https://fonts.google.com/specimen/Luckiest+Guy), de Astigmatic, con licencia [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Va incluida en `www/fonts/` para que el juego funcione sin conexión.
+
+## 🛹 Logo
+
+El logo (`assets/logo.png`) se genera en dos pasos. Sale en el menú, como favicon de la web y como icono y pantalla de carga del APK.
+
+1. **Monopatín 3D:** `assets/fuente/board.html` modela la tabla con [Three.js](https://threejs.org): lija, canto de 7 capas de madera, concave, kicks, ejes metálicos y ruedas de poliuretano. Se renderiza con fondo transparente:
+   ```powershell
+   cd assets/fuente; npm i three; npx http-server . -p 8091
+   # en otra terminal:
+   & "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --enable-unsafe-swiftshader --default-background-color=00000000 --virtual-time-budget=8000 --window-size=2000,1100 --screenshot="$PWD\..\board.png" "http://localhost:8091/board.html?w=2000&h=1100&rx=0.12&ry=-0.5&rz=0.22&cz=10.5"
+   ```
+2. **Composición:** `node assets/fuente/make-logo.mjs assets/logo.svg` añade los fuegos artificiales, el spray, el texto con volumen y la pincelada. Luego el SVG se pasa a PNG de 1024 px con Chrome en modo `--headless --screenshot`.

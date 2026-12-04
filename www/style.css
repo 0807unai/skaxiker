@@ -47,7 +47,7 @@ body {
 .w { color: #fff; }
 
 /* Logo: el PNG es cuadrado con aire arriba y abajo; los márgenes negativos lo recortan. */
-h1 .logo { display: block; width: min(320px, 82vw); margin: -9% 0 -14%; filter: drop-shadow(0 8px 12px #000a); }
+h1 .logo { display: block; width: min(380px, 96vw); margin: -9% 0 -14%; filter: drop-shadow(0 8px 12px #000a); }
 h2 { font-size: clamp(34px, 10vw, 52px); transform: rotate(-3deg); }
 .sub { font-size: 18px; margin-bottom: 8px; color: #fff; text-shadow: 0 2px 0 #000, 0 0 8px #000; }
 
