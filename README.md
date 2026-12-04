@@ -44,7 +44,7 @@ Sujeta el móvil con la **pantalla hacia arriba**, como si fuera la tabla. Duran
 - **Caída:** si el móvil acaba **boca abajo**, el truco no puntúa y pierdes el combo.
 - **Modos:** *Contrarreloj* (60 segundos) y *Juego libre* (sin tiempo, pulsa *Terminar*). Cada modo guarda su récord en el móvil.
 
-🔊 **Sonidos:** golpe de tabla al aterrizar, arpegio de combo (más agudo cuanto más largo es), choque al caerte, aviso cuando se acaba el combo, cuenta atrás y fanfarria si hay récord nuevo. El móvil vibra al caerte.
+🔊 **Sonidos:** golpe de tabla + "ding" al aterrizar, *power-up* de combo (sube de tono con cada truco encadenado), portazo al caerte, aviso cuando se acaba el combo, cuenta atrás y fanfarria si hay récord nuevo. El móvil vibra al caerte.
 
 > ⚠️ Juega encima de una cama o un cojín. Ni el juego ni su autor se hacen responsables de pantallas rotas. 😅
 
@@ -59,7 +59,8 @@ skaxiker/
 │   ├── style.css           ← Estilos
 │   ├── game.js             ← Lee el giroscopio, controla la partida y pinta la pantalla
 │   ├── tricks.js           ← Lógica pura: detectar giros, nombrar trucos, calcular puntos
-│   └── sound.js            ← Efectos de sonido sintetizados (Web Audio, sin archivos)
+│   ├── sound.js            ← Reproduce los sonidos (y los sintetiza si un archivo no carga)
+│   └── sounds/             ← Efectos de audio CC0 de Kenney (ver Créditos)
 ├── test/
 │   └── tricks.test.js      ← Pruebas automáticas de tricks.js
 ├── .github/workflows/
@@ -122,3 +123,17 @@ npx cap open android     # abre Android Studio → Build → Build APK(s)
 - **Firma del APK:** se firma con una clave de depuración que cambia en cada compilación, por eso hay que desinstalar antes de actualizar. Solución futura: guardar una clave fija en los *Secrets* del repositorio.
 - **Trucos combinados:** los grados se suman por eje en el sistema de coordenadas del móvil. Es exacto en giros de un solo eje y aproximado en combinados (Tre Flip, Varial). Si se detectan mal, la mejora es integrar con cuaterniones.
 - **iPhone:** la web necesita HTTPS (GitHub Pages ya lo usa) y el permiso de movimiento. Safari no deja bloquear la rotación desde la web: hazlo desde el Centro de control.
+- **Sonidos en iPhone:** algunos sonidos son `.ogg`, un formato que los iPhone antiguos no reproducen. En ese caso suena automáticamente la versión sintetizada.
+
+## 🎵 Créditos de sonido
+
+Todos los efectos de `www/sounds/` son de [Kenney](https://www.kenney.nl) con licencia [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (dominio público, sin derechos de autor):
+
+| Archivo | Uso | Original | Pack |
+|---|---|---|---|
+| `tabla.ogg` | Golpe de tabla al aterrizar | `bookPlace1.ogg` | [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) |
+| `truco.ogg` | "Ding" de truco | `confirmation_001.ogg` | [Interface Sounds](https://opengameart.org/content/interface-sounds) |
+| `combo.mp3` | Combo | `powerUp2.mp3` | [63 Digital sound effects](https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc) |
+| `caida.ogg` | Caída | `doorClose_4.ogg` | [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) |
+
+Para cambiar un sonido, sustituye el archivo de `www/sounds/` por otro con el mismo nombre (o cambia la ruta en `FILES`, al principio de `www/sound.js`).
